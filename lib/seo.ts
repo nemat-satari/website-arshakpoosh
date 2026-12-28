@@ -55,3 +55,70 @@ export function productSchema(p: Product) {
     ]
   };
 }
+
+export function homeSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ClothingStore",
+        "@id": origin + "/#store",
+        name: "ارشک‌پوش",
+        alternateName: ["ArshakPoosh", "ARSHAK POOSH"],
+        url: origin,
+        logo: origin + "/images/brand/logo.webp",
+        image: origin + "/images/brand/logo.webp",
+        description:
+          "فروشگاه تخصصی پوشاک راحتی نخی مردانه در سایزهای بزرگ (XL تا 5XL) شامل بیژامه نخی، شلوار راحتی و شلوارک مردانه با فروش تکی و عمده.",
+        telephone: "+989052420022",
+        priceRange: "۶۶۶٬۰۰۰ تا ۷۸۷٬۰۰۰ تومان",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "قوچان",
+          addressRegion: "خراسان رضوی",
+          addressCountry: "IR",
+        },
+        areaServed: "IR",
+        sameAs: ["https://basalam.com/arshakpoosh"],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": origin + "/#faq",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "پوشاک راحتی مردانه ارشک‌پوش در چه سایزهایی تولید و عرضه می‌شود؟",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "محصولات ارشک‌پوش با تمرکز ویژه بر سایزهای بزرگ در سایزهای XL، XXL، XXXL، XXXXL و 5XL عرضه می‌شوند و جدول دقیق اندازه‌های دور کمر، قد و دور ران در صفحه راهنمای سایزبندی موجود است.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "جنس پارچه بیژامه‌ها و شلوارک‌های نخی ارشک‌پوش چیست؟",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "بیژامه‌ها و شلوارک‌های ارشک‌پوش از پارچه کتان نخ‌پنبه سنگ‌شور شده و تنفس‌پذیر با دوخت محکم، کمر کشی و جیب کاربردی تولید شده‌اند که لطیف، خنک و مناسب استفاده روزمره و پوست حساس هستند.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "نحوه ثبت سفارش تکی در ارشک‌پوش چگونه است؟",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "برای خرید تکی می‌توانید بدون نیاز به ثبت‌نام، محصول و سایز دلخواه خود را انتخاب کنید و مستقیم از طریق تماس تلفنی یا پیامک با شماره ۰۹۰۵۲۴۲۰۰۲۲ و یا از طریق غرفه رسمی ارشک‌پوش در باسلام (basalam.com/arshakpoosh) سفارش دهید.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "آیا ارشک‌پوش فروش عمده ویژه همکاران و فروشگاه‌داران دارد؟",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "بله، ارشک‌پوش تأمین عمده بیژامه نخی، شلوار راحتی و شلوارک مردانه ویژه فروشگاه‌داران و همکاران صنف پوشاک را با ارسال به سراسر ایران انجام می‌دهد. برای استعلام قیمت همکاری با شماره ۰۹۰۵۲۴۲۰۰۲۲ تماس بگیرید.",
+            },
+          },
+        ],
+      },
+    ],
+  };
+}
