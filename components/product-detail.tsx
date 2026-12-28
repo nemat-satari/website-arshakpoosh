@@ -74,7 +74,7 @@ export function ProductDetail({product:p,variants=[]}:{product:Product;variants?
    <nav className="product-return-nav" aria-label="مسیر بازگشت">
     <HomeReturnLink/>
     <Link href="/products" className="product-list-return"><ArrowRight size={16}/> محصولات</Link>
-   </nav>
+   <span className="sr-only" aria-current="page">{p.name}</span></nav>
    <button onClick={share} className="icon-button" aria-label="اشتراک‌گذاری محصول"><Share2 size={20}/></button>
   </div>
   <div className="detail-grid">
@@ -83,8 +83,8 @@ export function ProductDetail({product:p,variants=[]}:{product:Product;variants?
     <div className="detail-label">
      <span>{categoryLabel(p.category)} • <b dir="ltr">{p.code}</b></span>
     </div>
-    <h1>{p.name}</h1>
-    <p className="detail-color">رنگ: {p.color}{p.model&&<> · مدل <b dir="ltr">{p.model}</b></>}{p.pattern&&<> · {p.pattern}</>}</p>
+    <h1>{p.name}{p.model && <> مدل <bdi>{p.model}</bdi></>}</h1>
+    <p className="detail-color">رنگ: {p.color}{p.pattern&&<> · {p.pattern}</>}</p>
     {variants.length>1&&(
      <div className="variant-picker">
       <h2>انتخاب رنگ‌بندی</h2>
@@ -110,6 +110,7 @@ export function ProductDetail({product:p,variants=[]}:{product:Product;variants?
      </div>
     )}
     <div className="detail-price" aria-live="polite">{selected?formatPrice(sizePrice(p,selected)):priceRangeLabel(p)}</div>
+    {p.comingSoon && <p>به‌زودی</p>}
     <p className="detail-desc">{p.description}</p>
     {p.material&&<div className="material"><b>جنس: </b>{p.material}</div>}
     {p.sizes.length>0&&(
@@ -118,6 +119,7 @@ export function ProductDetail({product:p,variants=[]}:{product:Product;variants?
       <SizeTable category={p.category} availableSizes={p.sizes}/>
      </details>
     )}
+    <nav className="catalog-links"><Link href="/size-guide">روش اندازه‌گیری لباس</Link><Link href="/contact">راهنمای سفارش</Link></nav>
     <div className="detail-actions">
      <a className="button navy" href={`tel:${phone}`}><Phone size={20}/> تماس برای سفارش</a>
      {selected?<a className="button gold" href={sms}><MessageSquareText size={20}/> ارسال پیامک سفارش</a>:<button className="button gold" onClick={requestSize}><MessageSquareText size={20}/> ارسال پیامک سفارش</button>}

@@ -74,3 +74,8 @@ export function fabricPreview(p:Product):{src:string;isDetail:boolean}{
  return {src:detail?.src??productImage(p),isDetail:!!detail};
 }
 
+
+export function catalogImage(src:string, width:176|540|1080) {
+  const prefix = "/images/products/";
+  return src.startsWith(prefix) ? "/catalog-webp/" + width + "-" + src.slice(prefix.length) + ".webp" : src;
+}

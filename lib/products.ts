@@ -1,5 +1,6 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { asc } from "drizzle-orm";
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import fallbackData from "@/data/products.json";
 import type { Product } from "./catalog";
@@ -45,21 +46,39 @@ export async function getProductsUncached(): Promise<Product[]> {
   return rows.map(toProduct);
 }
 
-export const getProducts = unstable_cache(
-  async (): Promise<Product[]> => getProductsUncached(),
-  ["arshakpoosh-products"],
-  { tags: ["products"], revalidate: 300 }
+
+const legacyDescription = "شلوار راحتی مردانه چهارخانه، از پارچه کتان نخ‌پنبه سنگ‌شور شده، با تن‌خور آزاد، کمر کشی و دو جیب کاربردی؛ مناسب استراحت و استفاده روزمره در خانه. مطابق مشخصات ارائه‌شده، پارچه لطیف و مناسب پوست حساس است و در برابر آب‌رفت و تغییر رنگ مقاومت دارد. برای انتخاب سایز مناسب، جدول اندازه‌ها را بررسی کنید و ۲ تا ۳ سانتی‌متر خطا در نظر بگیرید.";
+const localCopy = new Map(fallbackData.map(p => [p.slug, p]));
+
+// Only replace the original boilerplate. Preserve edits from the store owner.
+function storefrontProduct(p: Product): Product {
+  const source = localCopy.get(p.slug);
+  const description = p.description === legacyDescription && source?.color === p.color
+    && source.pattern === p.pattern && source.material === p.material
+    ? source.description : p.description;
+  const {views, sizeViews, sizeStock, basalamStock, basalamSizeStock, ...catalog} = p;
+  return {...catalog, stock:null, description};
+}
+
+const cachedCatalog = unstable_cache(
+  async () => (await getProductsUncached()).map(storefrontProduct),
+  ["storefront-public-v1"],
+  {tags:["products"], revalidate:3600}
 );
 
-export async function getProduct(slug: string): Promise<Product | undefined> {
-  if (!process.env.DATABASE_URL) {
-    return (fallbackData as Product[]).find((p) => p.slug === slug);
-  }
-  const db = getDb();
-  const [row] = await db
-    .select()
-    .from(productsTable)
-    .where(eq(productsTable.slug, slug))
-    .limit(1);
-  return row ? toProduct(row) : undefined;
+// OpenNext has no persistent incremental cache binding in this deployment.
+// Keep only resolved public data in a warm isolate, never a cross-request Promise.
+let workerCatalog: {expires:number; products:Product[]} | undefined;
+export function clearWorkerCatalog() {
+  workerCatalog = undefined;
 }
+export const getProducts = cache(async () => {
+  if (typeof caches === "undefined" || !("default" in caches)) return cachedCatalog();
+  if (workerCatalog && workerCatalog.expires > Date.now()) return workerCatalog.products;
+  const products = (await getProductsUncached()).map(storefrontProduct);
+  workerCatalog = {products, expires:Date.now() + 300_000};
+  return products;
+});
+export const getProduct = cache(async (slug: string) =>
+  (await getProducts()).find(p => p.slug === slug)
+);

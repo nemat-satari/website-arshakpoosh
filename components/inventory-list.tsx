@@ -1,4 +1,5 @@
 "use client";
+import {catalogImage} from "@/lib/catalog";
 import {useRef,useState} from "react";
 import Image from "next/image";
 import {
@@ -165,7 +166,7 @@ function QuickPhotoStage({
     >
       <Image
         key={current.src}
-        src={current.src}
+        src={catalogImage(current.src, 540)}
         alt={current.alt || p.name}
         fill
         sizes="(max-width: 700px) calc(100vw - 32px), 380px"
@@ -1124,7 +1125,7 @@ export function InventoryList({
               <div className="inventory-images">
                 {gallery.images.map((img, i) => (
                   <div key={`${img.src}-${i}`}>
-                    <Image src={img.src} alt={img.alt} width={100} height={100} quality={65} />
+                    <Image src={catalogImage(img.src, 176)} alt={img.alt} width={100} height={100} quality={65} />
                     <span>
                       {digits(i + 1)}. {img.alt}
                     </span>

@@ -1,4 +1,5 @@
 "use server";
+import { clearWorkerCatalog } from "@/lib/products";
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
@@ -179,6 +180,7 @@ export async function upsertProductAction(
     await db.insert(productsTable).values({ ...record, sortOrder: maxOrder + 1 });
   }
 
+  clearWorkerCatalog();
   revalidateTag("products");
   revalidatePath("/");
   revalidatePath("/products");
@@ -307,6 +309,7 @@ export async function saveProductQuickEditsAction(
     })
     .where(eq(productsTable.slug, slug));
 
+  clearWorkerCatalog();
   revalidateTag("products");
   revalidatePath("/");
   revalidatePath("/products");
