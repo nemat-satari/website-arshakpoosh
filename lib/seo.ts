@@ -8,7 +8,7 @@ export const productPath = (p: Product) => "/products/" + encodeURIComponent(p.s
 export const indexable = (p: Product) => !p.comingSoon && p.images.length > 0;
 
 export function pageMeta(path: string, title: string, description: string,
-  image: string = brand.logo, index = true): Metadata {
+  image: string = brand.banner, index = true): Metadata {
   const canonical = origin + path;
   const fullTitle = `${title} | ${brand.name}`;
   return {

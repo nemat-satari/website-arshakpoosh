@@ -19,9 +19,11 @@ export const brand = {
   tagline: "پوشاک راحتی مردانه",
   /** دامنه اصلی سایت */
   origin: "https://arshakpoosh.ir",
-  /** مسیرهای لوگو و نشان */
+  /** مسیرهای لوگو، نشان و بنر برند */
   logo: "/images/brand/logo.webp",
   mark: "/images/mark.webp",
+  banner: "/images/brand/banner.jpg",
+  bannerWide: "/images/brand/banner-wide.jpg",
 
   /** اطلاعات تماس و فروش */
   contact: {
