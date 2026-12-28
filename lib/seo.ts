@@ -11,12 +11,14 @@ export function pageMeta(path: string, title: string, description: string,
   const canonical = origin + path;
   const fullTitle = title + " | ارشک‌پوش";
   return {
-    title: {absolute: fullTitle}, description,
-    alternates: {canonical},
-    robots: {index, follow: true},
-    openGraph: {type:"website", siteName:"ارشک‌پوش", locale:"fa_IR",
-      title:fullTitle, description, url:canonical, images:[origin + image]},
-    twitter: {card:"summary_large_image", title:fullTitle, description, images:[origin + image]}
+    title: { absolute: fullTitle }, description,
+    alternates: { canonical },
+    robots: { index, follow: true },
+    openGraph: {
+      type: "website", siteName: "ارشک‌پوش", locale: "fa_IR",
+      title: fullTitle, description, url: canonical, images: [origin + image]
+    },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [origin + image] }
   };
 }
 
@@ -28,30 +30,34 @@ export function productSchema(p: Product) {
     // Wholesale and Basalam inventory do not define availability for phone orders.
     const variantUrl = url + "?size=" + size.toLowerCase();
     return {
-      "@type":"Product", "@id":variantUrl + "#product", url:variantUrl,
-      name:p.name + " سایز " + size, description:p.description,
-      image:p.images.map(i=>origin+i.src), color:p.color, size,
-      material:p.material || undefined, pattern:p.pattern, model:p.model,
-      sku:p.code + "-" + size,
-      offers:price != null && price > 0 && !p.comingSoon ? {
-        "@type":"Offer", url:variantUrl, priceCurrency:"IRR", price:price * 10,
-        seller:{"@type":"Organization", name:"ارشک‌پوش", url:origin}
+      "@type": "Product", "@id": variantUrl + "#product", url: variantUrl,
+      name: p.name + " سایز " + size, description: p.description,
+      image: p.images.map(i => origin + i.src), color: p.color, size,
+      material: p.material || undefined, pattern: p.pattern, model: p.model,
+      sku: p.code + "-" + size,
+      offers: price != null && price > 0 && !p.comingSoon ? {
+        "@type": "Offer", url: variantUrl, priceCurrency: "IRR", price: price * 10,
+        seller: { "@type": "Organization", name: "ارشک‌پوش", url: origin }
       } : undefined
     };
   });
   return {
-    "@context":"https://schema.org",
-    "@graph":[
+    "@context": "https://schema.org",
+    "@graph": [
       variants.length ? {
-        "@type":"ProductGroup", productGroupID:group || p.code,
-        name:[categoryLabel(p.category),"مردانه",p.pattern,p.model].filter(Boolean).join(" "),
-        variesBy:["https://schema.org/color","https://schema.org/size"],
-        hasVariant:variants
-      } : {"@type":"Product", name:p.name, url, sku:p.code, description:p.description,
-        image:p.images.map(i=>origin+i.src),color:p.color},
-      {"@type":"BreadcrumbList", itemListElement:[
-        ["خانه",origin+"/"],["محصولات",origin+"/products"],[p.name,url]
-      ].map(([name,item],i)=>({"@type":"ListItem",position:i+1,name,item}))}
+        "@type": "ProductGroup", productGroupID: group || p.code,
+        name: [categoryLabel(p.category), "مردانه", p.pattern, p.model].filter(Boolean).join(" "),
+        variesBy: ["https://schema.org/color", "https://schema.org/size"],
+        hasVariant: variants
+      } : {
+        "@type": "Product", name: p.name, url, sku: p.code, description: p.description,
+        image: p.images.map(i => origin + i.src), color: p.color
+      },
+      {
+        "@type": "BreadcrumbList", itemListElement: [
+          ["خانه", origin + "/"], ["محصولات", origin + "/products"], [p.name, url]
+        ].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item }))
+      }
     ]
   };
 }
@@ -64,12 +70,11 @@ export function homeSchema() {
         "@type": "ClothingStore",
         "@id": origin + "/#store",
         name: "ارشک‌پوش",
-        alternateName: ["ArshakPoosh", "ARSHAK POOSH"],
+        alternateName: ["ArshakPoosh", "ARSHAK POOSH", "ارشک پوش", "آرشک پوش"],
         url: origin,
         logo: origin + "/images/brand/logo.webp",
         image: origin + "/images/brand/logo.webp",
-        description:
-          "فروشگاه تخصصی پوشاک راحتی نخی مردانه در سایزهای بزرگ (XL تا 5XL) شامل بیژامه نخی، شلوار راحتی و شلوارک مردانه با فروش تکی و عمده.",
+        description: "فروشگاه تخصصی پوشاک راحتی نخی مردانه در سایزهای بزرگ (XL تا 5XL) شامل بیژامه نخی، شلوار راحتی و شلوارک مردانه با فروش تکی و عمده.",
         telephone: "+989052420022",
         priceRange: "۶۶۶٬۰۰۰ تا ۷۸۷٬۰۰۰ تومان",
         address: {
