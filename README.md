@@ -40,7 +40,7 @@ Instead of an online checkout or payment gateway, the storefront operates as an 
 - `/size-guide` — **Size Guide:** Persian waist and length table pending confirmed measurements for plus sizes (`XL` through `5XL`).
 - `/about` — **About Brand:** Story of ArshakPoosh, Parthian heritage tied to Quchan, and cotton comfort standards.
 - `/contact` — **Contact & Ordering:** Direct phone (`09052420022`), SMS ordering guide, and link to the Basalam storefront (`https://basalam.com/arshakpoosh`).
-- `/admin` — **Admin Panel (Demo / JSON Export):** Password-gated mobile-friendly interface backed by a local `products.json` dataset (architected for future migration to **Neon** Postgres and cloud image uploads). Includes add/edit/delete controls, price unit dropdown (**هزار تومان** / **میلیون تومان**), placeholder upload UI, and one-click **Download Updated `products.json`** so updates can be handed to the support/deployment team.
+- `/admin` — Manage products, prices and inventory directly in Neon Postgres.
 
 ## UI & Visual Previews
 
@@ -54,9 +54,9 @@ Instead of an online checkout or payment gateway, the storefront operates as an 
 
 ## Repository & Deployment Workflow
 
-1. Push the Next.js App Router codebase to `https://github.com/amastaneh/website-arshakpoosh`.
-2. Import the repository into **Vercel** and deploy with zero extra configuration (configure environment variables such as the `/admin` passcode in Vercel Project Settings rather than hardcoding secrets).
-3. Manage catalog drafts in `/admin`, click **Download Updated JSON**, and commit/deliver the updated `products.json` file until connected to **Neon**.
+1. Push the application to the configured GitHub repository.
+2. Configure DATABASE_URL, ADMIN_PASSWORD and ADMIN_SESSION_SECRET as runtime secrets on the Cloudflare Worker. Build with pnpm build:cf.
+3. Manage the catalog in /admin. The storefront and sitemap require a database connection.
 
 ---
 
@@ -69,7 +69,7 @@ Instead of an online checkout or payment gateway, the storefront operates as an 
 ### ویژگی‌ها و منطق فروشگاهی
 - **کاتالوگ نمایشی بدون درگاه پرداخت:** به جای سبد خرید و پرداخت آنلاین، هر محصول دارای دکمه‌های دسترس‌پذیر در پایین صفحه برای **«تماس برای سفارش» (`tel:+989052420022`)** و **«ارسال پیامک سفارش» (`sms:+989052420022`)** است که متن پیامک را به‌صورت خودکار با نام محصول، رنگ/طرح و سایز انتخاب‌شده آماده می‌کند.
 - **طراحی کاملاً موبایل‌محور:** بهینه‌سازی ویژه برای نمایشگرهای کوچک موبایل، دکمه‌های لمسی درشت، دسترسی راحت با یک دست، تایپوگرافی خوانا با فونت **لاله‌زار (`Lalezar`)** برای تیترهای شاخص و **وزیرمتن (`Vazirmatn`)** برای متون و اعداد، در بستر رنگ‌های **سرمه‌ای تیره (`#10253A`)**، **طلایی گرم (`#C89B3C`)**، **کرم روشن (`#FAF9F6`)** و **شنی ملایم (`#EBD9B4`)**.
-- **ساختار داده‌ای مرحله اول (`products.json`):** شامل **۱۰ محصول اولیه** در دسته‌بندی‌های **بیژامه نخی، شلوارک، زیرپوش و شلوار راحتی**؛ **۲ محصول اول** (دو رنگ بیژامه چهارخانه) دارای گالری تصاویر اصلی مربعی (`1:1`) و موجودی پیش‌فرض **۱۰۰ عدد** هستند و **۸ محصول دیگر** با تصویر پیش‌فرض هماهنگ با برند و برچسب «در حال عکسبرداری» نمایش داده می‌شوند.
+- اطلاعات همه محصولات، قیمت‌ها و موجودی‌ها فقط از دیتابیس Neon خوانده می‌شود.
 
 ### صفحات سایت
 1. **صفحه اصلی (`/`):** معرفی برند، دسته‌بندی‌های سریع، محصولات آماده سفارش و مسیر تماس یا ورود به غرفه باسلام (`https://basalam.com/arshakpoosh`).
@@ -78,7 +78,7 @@ Instead of an online checkout or payment gateway, the storefront operates as an 
 4. **راهنمای سایزبندی (`/size-guide`):** جدول اندازه‌ها و راهنمای انتخاب سایزهای بزرگ به زبان ساده.
 5. **درباره ما (`/about`):** روایت اصالت برند ارشک‌پوش، پیوند با قوچان و کیفیت بافت نخی.
 6. **تماس با ما (`/contact`):** شماره تماس مستقیم `09052420022`، راهنمای سفارش تلفنی/پیامکی و لینک باسلام.
-7. **پنل مدیریت (`/admin`):** پنل ساده و موبایل‌پسند با ورود رمز عبور (در فاز اول مبتنی بر `products.json` و آماده مهاجرت به دیتابیس **Neon** و آپلود ابری در فازهای بعدی) همراه با **منوی کشویی واحد قیمت («هزار تومان» / «میلیون تومان»)** و دکمه **«دانلود فایل JSON به‌روزشده»** جهت تحویل به تیم پشتیبانی برای آپلود.
+7. **پنل مدیریت (`/admin`)** برای مدیریت مستقیم محصولات، قیمت و موجودی در Neon.
 
 ### پیش‌نمایش رابط کاربری موبایل
 
@@ -96,7 +96,7 @@ Instead of an online checkout or payment gateway, the storefront operates as an 
 
 ## Implementation status
 
-The Next.js application is now implemented. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for local setup, Vercel environment variables, JSON export workflow, and initial product-data and image limitations. The UI previews above are the supplied design references, not screenshots of the implemented site.
+See [IMPLEMENTATION.md](IMPLEMENTATION.md) for local setup and Cloudflare runtime configuration.
 
 ### Implemented storefront screenshots
 

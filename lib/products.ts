@@ -2,9 +2,8 @@ import "server-only";
 import { asc } from "drizzle-orm";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import fallbackData from "@/data/products.json";
 import type { Product } from "./catalog";
-import { getDb } from "./db";
+import { getDb, requireDatabaseUrl } from "./db";
 import { productsTable, type ProductRow } from "./db/schema";
 
 function toProduct(row: ProductRow): Product {
@@ -35,9 +34,6 @@ function toProduct(row: ProductRow): Product {
 }
 
 export async function getProductsUncached(): Promise<Product[]> {
-  if (!process.env.DATABASE_URL) {
-    return fallbackData as Product[];
-  }
   const db = getDb();
   const rows = await db
     .select()
@@ -46,23 +42,14 @@ export async function getProductsUncached(): Promise<Product[]> {
   return rows.map(toProduct);
 }
 
-
-const legacyDescription = "شلوار راحتی مردانه چهارخانه، از پارچه کتان نخ‌پنبه سنگ‌شور شده، با تن‌خور آزاد، کمر کشی و دو جیب کاربردی؛ مناسب استراحت و استفاده روزمره در خانه. مطابق مشخصات ارائه‌شده، پارچه لطیف و مناسب پوست حساس است و در برابر آب‌رفت و تغییر رنگ مقاومت دارد. برای انتخاب سایز مناسب، جدول اندازه‌ها را بررسی کنید و ۲ تا ۳ سانتی‌متر خطا در نظر بگیرید.";
-const localCopy = new Map(fallbackData.map(p => [p.slug, p]));
-
-// Only replace the original boilerplate. Preserve edits from the store owner.
 function storefrontProduct(p: Product): Product {
-  const source = localCopy.get(p.slug);
-  const description = p.description === legacyDescription && source?.color === p.color
-    && source.pattern === p.pattern && source.material === p.material
-    ? source.description : p.description;
   const {views, sizeViews, sizeStock, basalamStock, basalamSizeStock, ...catalog} = p;
-  return {...catalog, stock:null, description};
+  return {...catalog, stock:null};
 }
 
 const cachedCatalog = unstable_cache(
   async () => (await getProductsUncached()).map(storefrontProduct),
-  ["storefront-public-v1"],
+  ["neon-catalog-v1"],
   {tags:["products"], revalidate:3600}
 );
 
@@ -73,6 +60,7 @@ export function clearWorkerCatalog() {
   workerCatalog = undefined;
 }
 export const getProducts = cache(async () => {
+  requireDatabaseUrl();
   if (typeof caches === "undefined" || !("default" in caches)) return cachedCatalog();
   if (workerCatalog && workerCatalog.expires > Date.now()) return workerCatalog.products;
   const products = (await getProductsUncached()).map(storefrontProduct);

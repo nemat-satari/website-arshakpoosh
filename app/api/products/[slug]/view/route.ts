@@ -8,10 +8,6 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
-  if (!process.env.DATABASE_URL) {
-    return new NextResponse(null, { status: 204 });
-  }
-
   const { slug } = await context.params;
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     return NextResponse.json({ error: "Invalid slug" }, { status: 400 });

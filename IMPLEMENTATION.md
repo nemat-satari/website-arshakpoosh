@@ -3,18 +3,18 @@
 ## Start locally
 
 ```sh
-npm ci
+pnpm install --frozen-lockfile
 cp .env.example .env.local
-npm run dev
+pnpm dev
 ```
 
-Set `ADMIN_PASSWORD` to a unique strong password and `ADMIN_SESSION_SECRET` to at least 32 random characters (e.g. `openssl rand -hex 32`). Never commit these values. In Vercel, add both as server-side Environment Variables and redeploy. The admin session is an eight-hour signed HttpOnly cookie. Use a strong password and configure platform-level rate limiting before public production admin use.
+Set DATABASE_URL to the Neon connection string in .env.local. Set ADMIN_PASSWORD and a random ADMIN_SESSION_SECRET of at least 32 characters. Never commit these values.
 
 ## Deployment
 
-Import this GitHub repository in Vercel, select Next.js, use the default install/build settings, and add the environment variables above. No database is required.
+Configure DATABASE_URL, ADMIN_PASSWORD and ADMIN_SESSION_SECRET as Cloudflare Worker runtime secrets in each deployed environment. Build-time variables alone are insufficient. Build with pnpm build:cf.
 
-The admin maintains a local browser draft; it does not mutate production data. Download `products.json`, review it, replace `data/products.json` in GitHub, and redeploy. Image upload is intentionally reserved for phase two. The typed catalog interface can later be backed by Neon.
+The catalog, sitemap and admin use Neon only. Missing database configuration causes an error. Verify /products and /sitemap.xml after deployment.
 
 ## Initial data and assets
 
@@ -51,9 +51,7 @@ filename grouping and visual classification, not manufacturer identifiers.
 
 To add a colorway: upload the images, create/edit a catalog entry in admin
 with a unique slug and SKU, model code, pattern and color key, then enter
-the image paths in order. Download the JSON draft, commit it to
-`data/products.json`, and redeploy. No source code change is required.
-The admin still uses a local draft, not a live database.
+the image paths in order. Save in admin to update Neon. Deploy new image assets before referencing them.
 
 ## Live Neon Postgres, dual warehouses & image optimization (2026-12-28)
 
