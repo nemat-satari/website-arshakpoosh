@@ -54,3 +54,27 @@ with a unique slug and SKU, model code, pattern and color key, then enter
 the image paths in order. Download the JSON draft, commit it to
 `data/products.json`, and redeploy. No source code change is required.
 The admin still uses a local draft, not a live database.
+
+## Live Neon Postgres, dual warehouses & image optimization (2026-12-28)
+
+### Local development
+- Run locally with `pnpm dev` (port `4710`) or `pnpm reset` (terminates any process on port `4710` and restarts `pnpm dev`).
+- Required env vars in `.env.local` (and in hosting Environment Variables): `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` (32+ chars).
+
+### Database & admin architecture
+- Catalog persistence now runs live on **Neon Postgres** via **Drizzle ORM** (`lib/db/schema.ts`, `lib/db/index.ts`, `lib/products.ts`, `app/admin/actions.ts`).
+- Each product supports per-size pricing (`size_price`), two independent warehouse inventories (**انبار عمده‌فروشی** in `size_stock`/`stock` and **انبار باسلام** in `basalam_size_stock`/`basalam_stock`), and atomic per-size view counters (`views`, `size_views` via `POST /api/products/[slug]/view`).
+- The public storefront always displays products and sizes without showing warehouse stock counts; cards show the group's lowest price and `/products/[slug]` updates price and lowercase `?size=` URL parameter on size selection.
+- Admin routes: `/admin` (dashboard), `/admin/quick-edit` (mobile-first full-width square photo cards with inline price/wholesale/Basalam editing and explicit per-card Save), and `/admin/inventory` (accounting table, Excel/CSV export, add/edit modal).
+
+### Product image optimization & originals backup
+- On `2026-12-28` (commit `11f379a`), all **188** product images in `public/images/products/` were optimized with `sharp` (EXIF auto-rotate, max dimension `1600px`, `mozjpeg` quality `84%` progressive for `.jpg`/`.jpeg`, palette PNG quality `85%` for `.png`), reducing total size from **604.11 MB → 66.11 MB** (**89.1% reduction**, ~360 KB average) while preserving every filename and extension.
+- **Unmodified originals backup:** All 188 original full-size photos are permanently preserved in Git under the tag **`images-originals-backup`** (pushed to GitHub, keeping `main` lightweight for fast builds and low bandwidth).
+- To restore any original image (or the entire folder) at any time:
+  ```sh
+  # Restore a single original image
+  git checkout images-originals-backup -- public/images/products/<filename>
+
+  # Restore the entire original products folder
+  git checkout images-originals-backup -- public/images/products/
+  ```
