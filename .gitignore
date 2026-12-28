@@ -52,3 +52,7 @@ next-env.d.ts
 .env*
 !.env.example
 .neon
+
+# cloudflare / open-next
+/.open-next/
+/.wrangler/
