@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { brand } from "@/lib/brand";
 import { origin } from "@/lib/seo";
 
 export function GET() {
@@ -6,10 +7,9 @@ export function GET() {
     {
       serverInfo: {
         name: "arshakpoosh",
-        title: "ارشک‌پوش — کاتالوگ پوشاک راحتی مردانه",
+        title: `${brand.name} - کاتالوگ ${brand.tagline}`,
         version: "1.0.0",
-        description:
-          "Read-only catalog MCP server for ArshakPoosh (ارشک‌پوش) men's cotton loungewear in plus sizes XL to 5XL (pajamas, shorts, lounge pants).",
+        description: brand.summary,
       },
       transport: {
         type: "streamable-http",

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { brand } from "@/lib/brand";
 import {
   basalam,
   categories,
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
     const md = [
       `# ${p.name}`,
       "",
-      `- **برند:** ارشک‌پوش (ArshakPoosh)`,
+      `- **برند:** ${brand.name} (${brand.englishName})`,
       `- **دسته‌بندی:** ${categoryLabel(p.category)}`,
       `- **کد محصول:** ${p.code}`,
       p.model ? `- **کد مدل:** ${p.model}` : "",
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
       `- **آدرس صفحه:** ${origin}${productPath(p)}`,
       "",
       "## توضیحات",
-      p.description || "پوشاک راحتی مردانه ارشک‌پوش.",
+      p.description || `${brand.tagline} ${brand.name}.`,
       "",
       "## سایزها و قیمت",
       sizeLines,
@@ -64,10 +65,10 @@ export async function GET(request: NextRequest) {
 
   if (pathname === "/size-guide") {
     const md = [
-      "# راهنمای سایزبندی پوشاک راحتی مردانه ارشک‌پوش",
+      `# ${brand.pages.sizeGuide.heading}`,
       "",
-      "پوشاک راحتی مردانه ارشک‌پوش در سایزهای بزرگ **XL، XXL، XXXL، XXXXL و 5XL** عرضه می‌شود.",
-      "در اندازه‌گیری‌ها ۲ تا ۳ سانتی‌متر خطای دوخت در نظر بگیرید.",
+      brand.pages.sizeGuide.metaDescription,
+      brand.pages.sizeGuide.note,
       "",
       `- صفحه راهنمای سایز: ${origin}/size-guide`,
       `- مشاوره انتخاب سایز: ${displayPhone} (${phone})`,
@@ -78,9 +79,9 @@ export async function GET(request: NextRequest) {
 
   if (pathname === "/about") {
     const md = [
-      "# درباره ارشک‌پوش (ArshakPoosh)",
+      `# درباره ${brand.name} (${brand.englishName})`,
       "",
-      "ارشک‌پوش (ARSHAK POOSH) فروشگاه تخصصی پوشاک راحتی نخی مردانه با تمرکز بر سایزهای بزرگ (XL تا 5XL) است؛ با الهام از اصالت تاریخی ارشک اشکانی در قوچان (خراسان رضوی) و تمرکز بر پارچه نخی تنفس‌پذیر و فروش تکی و عمده به سراسر ایران.",
+      ...brand.pages.about.paragraphs,
       "",
       `- وب‌سایت: ${origin}`,
       `- غرفه باسلام: ${basalam}`,
@@ -92,11 +93,11 @@ export async function GET(request: NextRequest) {
 
   if (pathname === "/contact") {
     const md = [
-      "# تماس و راهنمای سفارش ارشک‌پوش",
+      `# ${brand.pages.contact.heading}`,
       "",
-      "- **تلفن و پیامک سفارش (تکی و عمده):** " + displayPhone + " (" + phone + ")",
-      "- **غرفه باسلام:** " + basalam,
-      "- **وب‌سایت:** " + origin,
+      `- **تلفن و پیامک سفارش (تکی و عمده):** ${displayPhone} (${phone})`,
+      `- **غرفه باسلام:** ${basalam}`,
+      `- **وب‌سایت:** ${origin}`,
       "",
     ].join("\n");
     return new NextResponse(md, { headers: MD_HEADERS });
@@ -117,14 +118,14 @@ export async function GET(request: NextRequest) {
     .map((g) => {
       const first = g[0];
       const colors = g.map((x) => x.color).join("، ");
-      return `- **${first.model ? `${categoryLabel(first.category)} ${first.pattern ?? ""} (${first.model})` : first.name}** — ${priceRangeLabel(first)} — رنگ‌ها: ${colors} — [مشاهده](${origin}${productPath(first)})`;
+      return `- **${first.model ? `${categoryLabel(first.category)} ${first.pattern ?? ""} (${first.model})` : first.name}** - ${priceRangeLabel(first)} - رنگ‌ها: ${colors} - [مشاهده](${origin}${productPath(first)})`;
     })
     .join("\n");
 
   const md = [
-    "# ارشک‌پوش (ArshakPoosh) — پوشاک راحتی نخی مردانه",
+    `# ${brand.name} (${brand.englishName}) - ${brand.tagline}`,
     "",
-    "> فروشگاه تخصصی پوشاک راحتی مردانه نخی در سایزهای بزرگ (XL تا 5XL): بیژامه نخی چهارخانه، شلوار راحتی ساده و شلوارک نخی با فروش تکی و عمده به سراسر ایران.",
+    `> ${brand.summary}`,
     "",
     "## دسته‌بندی محصولات",
     catLines,

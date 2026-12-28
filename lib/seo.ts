@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
+import { brand } from "./brand";
 import { categoryLabel, sizePrice, type Product } from "./catalog";
 
-export const origin = "https://arshakpoosh.ir";
+export const origin = brand.origin;
 export const publicPaths = ["/", "/products", "/size-guide", "/about", "/contact"];
 export const productPath = (p: Product) => "/products/" + encodeURIComponent(p.slug);
 export const indexable = (p: Product) => !p.comingSoon && p.images.length > 0;
 
 export function pageMeta(path: string, title: string, description: string,
-  image = "/images/brand/logo.webp", index = true): Metadata {
+  image: string = brand.logo, index = true): Metadata {
   const canonical = origin + path;
-  const fullTitle = title + " | ارشک‌پوش";
+  const fullTitle = `${title} | ${brand.name}`;
   return {
     title: { absolute: fullTitle }, description,
     alternates: { canonical },
     robots: { index, follow: true },
     openGraph: {
-      type: "website", siteName: "ارشک‌پوش", locale: "fa_IR",
+      type: "website", siteName: brand.name, locale: "fa_IR",
       title: fullTitle, description, url: canonical, images: [origin + image]
     },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [origin + image] }
@@ -37,7 +38,7 @@ export function productSchema(p: Product) {
       sku: p.code + "-" + size,
       offers: price != null && price > 0 && !p.comingSoon ? {
         "@type": "Offer", url: variantUrl, priceCurrency: "IRR", price: price * 10,
-        seller: { "@type": "Organization", name: "ارشک‌پوش", url: origin }
+        seller: { "@type": "Organization", name: brand.name, url: origin }
       } : undefined
     };
   });
@@ -69,60 +70,34 @@ export function homeSchema() {
       {
         "@type": "ClothingStore",
         "@id": origin + "/#store",
-        name: "ارشک‌پوش",
-        alternateName: ["ArshakPoosh", "ARSHAK POOSH", "ارشک پوش", "آرشک پوش"],
+        name: brand.name,
+        alternateName: [...brand.alternateNames],
         url: origin,
-        logo: origin + "/images/brand/logo.webp",
-        image: origin + "/images/brand/logo.webp",
-        description: "فروشگاه تخصصی پوشاک راحتی نخی مردانه در سایزهای بزرگ (XL تا 5XL) شامل بیژامه نخی، شلوار راحتی و شلوارک مردانه با فروش تکی و عمده.",
-        telephone: "+989052420022",
-        priceRange: "۶۶۶٬۰۰۰ تا ۷۸۷٬۰۰۰ تومان",
+        logo: origin + brand.logo,
+        image: origin + brand.logo,
+        description: brand.summary,
+        telephone: brand.contact.phone,
+        priceRange: brand.contact.priceRange,
         address: {
           "@type": "PostalAddress",
-          addressLocality: "قوچان",
-          addressRegion: "خراسان رضوی",
-          addressCountry: "IR",
+          addressLocality: brand.contact.city,
+          addressRegion: brand.contact.region,
+          addressCountry: brand.contact.country,
         },
-        areaServed: "IR",
-        sameAs: ["https://basalam.com/arshakpoosh"],
+        areaServed: brand.contact.country,
+        sameAs: [brand.contact.basalamUrl],
       },
       {
         "@type": "FAQPage",
         "@id": origin + "/#faq",
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "پوشاک راحتی مردانه ارشک‌پوش در چه سایزهایی تولید و عرضه می‌شود؟",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "محصولات ارشک‌پوش با تمرکز ویژه بر سایزهای بزرگ در سایزهای XL، XXL، XXXL، XXXXL و 5XL عرضه می‌شوند و جدول دقیق اندازه‌های دور کمر، قد و دور ران در صفحه راهنمای سایزبندی موجود است.",
-            },
+        mainEntity: brand.faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
           },
-          {
-            "@type": "Question",
-            name: "جنس پارچه بیژامه‌ها و شلوارک‌های نخی ارشک‌پوش چیست؟",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "بیژامه‌ها و شلوارک‌های ارشک‌پوش از پارچه کتان نخ‌پنبه سنگ‌شور شده و تنفس‌پذیر با دوخت محکم، کمر کشی و جیب کاربردی تولید شده‌اند که لطیف، خنک و مناسب استفاده روزمره و پوست حساس هستند.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "نحوه ثبت سفارش تکی در ارشک‌پوش چگونه است؟",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "برای خرید تکی می‌توانید بدون نیاز به ثبت‌نام، محصول و سایز دلخواه خود را انتخاب کنید و مستقیم از طریق تماس تلفنی یا پیامک با شماره ۰۹۰۵۲۴۲۰۰۲۲ و یا از طریق غرفه رسمی ارشک‌پوش در باسلام (basalam.com/arshakpoosh) سفارش دهید.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "آیا ارشک‌پوش فروش عمده ویژه همکاران و فروشگاه‌داران دارد؟",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "بله، ارشک‌پوش تأمین عمده بیژامه نخی، شلوار راحتی و شلوارک مردانه ویژه فروشگاه‌داران و همکاران صنف پوشاک را با ارسال به سراسر ایران انجام می‌دهد. برای استعلام قیمت همکاری با شماره ۰۹۰۵۲۴۲۰۰۲۲ تماس بگیرید.",
-            },
-          },
-        ],
+        })),
       },
     ],
   };

@@ -76,3 +76,19 @@ the image paths in order. Save in admin to update Neon. Deploy new image assets 
   # Restore the entire original products folder
   git checkout images-originals-backup -- public/images/products/
   ```
+
+## Brand copy single source of truth & AEO / WebMCP (2026-12-28)
+
+### Mandatory rule for hardcoded copy (`lib/brand.ts`)
+- **All hardcoded brand and store copy MUST live in `lib/brand.ts`.** Never hardcode the brand name, descriptions, contact details, page metadata descriptions, or FAQs directly inside pages, components, or API routes.
+- All storefront pages, `components/shell.tsx`, `app/layout.tsx`, `app/admin/layout.tsx`, `lib/seo.ts`, `app/llms.txt/route.ts`, `app/api/markdown/route.ts`, `app/mcp/route.ts`, and `app/.well-known/mcp/server-card.json/route.ts` read directly from `lib/brand.ts`.
+- **Spelling & punctuation conventions:**
+  - Always write **`ارشک پوش`** with a normal space (not `ارشک‌پوش` with ZWNJ, except inside `brand.alternateNames` for search matching).
+  - Use regular **`-`** instead of em-dash **`—`** in human-facing prose and descriptions.
+- See `AGENTS.md` for the full developer and AI agent checklist.
+
+### AEO, Agent Readiness & WebMCP endpoints
+- `app/robots.txt/route.ts`: serves `robots.txt` with `Content-Signal: ai-train=yes, search=yes, ai-input=yes`.
+- `middleware.ts` + `app/api/markdown/route.ts`: serves clean Markdown when AI agents send `Accept: text/markdown`, and attaches `Content-Signal`, `Vary: Accept`, and RFC 8288 `Link` headers (`</sitemap.xml>; rel="sitemap", </llms.txt>; rel="describedby"; type="text/plain"`).
+- `app/llms.txt/route.ts`: live catalog overview for AI crawlers.
+- `app/mcp/route.ts` + `app/.well-known/mcp/server-card.json/route.ts`: public, read-only Streamable HTTP MCP server (`search_products`, `get_product`, `get_size_guide`, `get_store_info`) wired to Cloudflare **WebMCP** (`/mcp`). Never exposes warehouse stock or view counts.

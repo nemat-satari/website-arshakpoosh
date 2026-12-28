@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { brand } from "@/lib/brand";
 import {
   basalam,
   categories,
@@ -38,16 +39,16 @@ export async function GET() {
     .join("\n");
 
   const body = [
-    "# ارشک‌پوش (ArshakPoosh)",
+    `# ${brand.name} (${brand.englishName})`,
     "",
-    "> کاتالوگ رسمی پوشاک راحتی نخی مردانه ارشک‌پوش (قوچان، ایران) با تمرکز بر سایزهای بزرگ (XL تا 5XL) شامل بیژامه نخی، شلوار راحتی و شلوارک مردانه؛ امکان سفارش مستقیم تکی و عمده بدون ثبت‌نام.",
+    `> ${brand.catalogSummary}`,
     "",
     "## صفحات اصلی",
-    `- [صفحه اصلی](${origin}/): معرفی برند و مدل‌های پوشاک راحتی مردانه`,
-    `- [کاتالوگ کامل محصولات](${origin}/products): جستجو و فیلتر بر اساس دسته، سایز، مدل و رنگ`,
-    `- [راهنمای سایزبندی](${origin}/size-guide): جدول دقیق اندازه‌های XL تا 5XL به سانتی‌متر`,
-    `- [درباره ارشک‌پوش](${origin}/about): داستان برند، اصالت قوچان و کیفیت پارچه نخی`,
-    `- [تماس و راهنمای سفارش](${origin}/contact): سفارش تلفنی و پیامکی تکی و عمده`,
+    `- [صفحه اصلی](${origin}/): معرفی برند و مدل‌های ${brand.tagline}`,
+    `- [کاتالوگ کامل محصولات](${origin}/products): ${brand.pages.products.metaDescription}`,
+    `- [راهنمای سایزبندی](${origin}/size-guide): ${brand.pages.sizeGuide.metaDescription}`,
+    `- [درباره ${brand.name}](${origin}/about): ${brand.pages.about.metaDescription}`,
+    `- [تماس و راهنمای سفارش](${origin}/contact): ${brand.pages.contact.metaDescription}`,
     "",
     "## دسته‌بندی‌ها و بازه قیمت",
     categorySummary,
@@ -58,7 +59,7 @@ export async function GET() {
     "## راه‌های سفارش و ارتباط",
     `- تلفن و پیامک سفارش: ${displayPhone} (${phone})`,
     `- غرفه باسلام: ${basalam}`,
-    `- فروش عمده ویژه همکاران و فروشگاه‌داران با ارسال به سراسر ایران`,
+    `- ${brand.ordering.wholesaleSummary}`,
     "",
   ].join("\n");
 

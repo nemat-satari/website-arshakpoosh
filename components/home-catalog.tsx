@@ -2,6 +2,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import {ArrowLeft,Check,LayoutGrid} from "lucide-react";
+import {brand} from "@/lib/brand";
 import {categories,groupProducts,modelKey,type Category,type Product} from "@/lib/catalog";
 import {ModelCard} from "./product-card";
 
@@ -13,7 +14,7 @@ export function HomeCatalog({products}:{products:Product[]}){
  const tabs=[{id:"all" as const,label:"همه"},...categories];
  return <section className="home-models" id="home-products">
    <div className="section-heading model-section-head">
-     <h2>مدل‌های ارشک‌پوش</h2>
+     <h2>مدل‌های {brand.name}</h2>
      <Link href="/products">جستجوی پیشرفته <ArrowLeft size={16}/></Link>
    </div>
    <div className="home-category-tabs" role="group" aria-label="فیلتر دسته‌بندی محصولات">

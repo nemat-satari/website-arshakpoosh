@@ -1,3 +1,5 @@
+import { brand } from "./brand";
+
 export const sizes = ["XL", "XXL", "XXXL", "XXXXL", "5XL"] as const;
 export type Size = typeof sizes[number];
 export const categories = [
@@ -17,9 +19,9 @@ export type Product = {
  sizes:Size[]; description:string; material:string;
  images:{src:string; alt:string}[]; comingSoon:boolean;
 };
-export const phone = "+989052420022";
-export const displayPhone = "۰۹۰۵۲۴۲۰۰۲۲";
-export const basalam = "https://basalam.com/arshakpoosh";
+export const phone = brand.contact.phone;
+export const displayPhone = brand.contact.displayPhone;
+export const basalam = brand.contact.basalamUrl;
 export const formatPrice = (price:number|null) => price === null ? "استعلام قیمت" : new Intl.NumberFormat("fa-IR").format(price) + " تومان";
 export const sizePrice = (p:Product,s:Size):number|null => p.sizePrice?.[s] ?? p.price;
 export function productPrices(p:Product):number[]{
@@ -73,7 +75,6 @@ export function fabricPreview(p:Product):{src:string;isDetail:boolean}{
  const detail=p.images.find(i=>i.alt.startsWith("عکس اورجینال")) ?? p.images.find(i=>i.alt.startsWith("نمای نزدیک"));
  return {src:detail?.src??productImage(p),isDetail:!!detail};
 }
-
 
 export function catalogImage(src:string, width:176|540|1080) {
   const prefix = "/images/products/";

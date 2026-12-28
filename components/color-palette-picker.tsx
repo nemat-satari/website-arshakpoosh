@@ -97,7 +97,7 @@ export function ColorPalettePicker({
               </button>
             ))
           ) : (
-            <span className="small muted">هنوز رنگی انتخاب نشده — از لیست زیر کلیک کنید</span>
+            <span className="small muted">هنوز رنگی انتخاب نشده - از لیست زیر کلیک کنید</span>
           )}
         </div>
       </div>

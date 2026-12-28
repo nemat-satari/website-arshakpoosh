@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { brand } from "@/lib/brand";
 import {
   basalam,
   categories,
@@ -27,7 +28,7 @@ const TOOLS = [
   {
     name: "search_products",
     description:
-      "Search ArshakPoosh (ارشک‌پوش) men's cotton loungewear catalog (pajamas, shorts, lounge pants in XL to 5XL). Returns public catalog info, prices, sizes, colors, and product URLs.",
+      `Search ${brand.englishName} (${brand.name}) men's cotton loungewear catalog (pajamas, shorts, lounge pants in XL to 5XL). Returns public catalog info, prices, sizes, colors, and product URLs.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -57,7 +58,7 @@ const TOOLS = [
   {
     name: "get_product",
     description:
-      "Get full public details for a specific ArshakPoosh product by slug or product code, including per-size prices, fabric description, images, and ordering channels.",
+      `Get full public details for a specific ${brand.englishName} product by slug or product code, including per-size prices, fabric description, images, and ordering channels.`,
     inputSchema: {
       type: "object",
       required: ["slugOrCode"],
@@ -72,7 +73,7 @@ const TOOLS = [
   {
     name: "get_size_guide",
     description:
-      "Get the official ArshakPoosh men's plus-size (XL to 5XL) measurement chart in centimeters (length, waist, hips, thigh, rise) and sizing guidance.",
+      `Get the official ${brand.englishName} men's plus-size (XL to 5XL) measurement chart in centimeters (length, waist, hips, thigh, rise) and sizing guidance.`,
     inputSchema: {
       type: "object",
       properties: {},
@@ -81,7 +82,7 @@ const TOOLS = [
   {
     name: "get_store_info",
     description:
-      "Get ArshakPoosh brand information, location (Quchan, Iran), retail and wholesale ordering channels (phone/SMS and Basalam shop).",
+      `Get ${brand.englishName} brand information, location, retail and wholesale ordering channels (phone/SMS and Basalam shop).`,
     inputSchema: {
       type: "object",
       properties: {},
@@ -89,7 +90,7 @@ const TOOLS = [
   },
 ] as const;
 
-/** Strictly public product projection — never exposes warehouse stock or view counts. */
+/** Strictly public product projection - never exposes warehouse stock or view counts. */
 function publicProductSummary(p: Product) {
   return {
     slug: p.slug,
@@ -178,21 +179,20 @@ async function runTool(name: string, args: Record<string, unknown> = {}) {
       unit: "cm",
       availableSizes: [...sizes],
       pajamaMeasurements,
-      note: "لطفاً ۲ تا ۳ سانتی‌متر خطای دوخت در نظر بگیرید. برای مشاوره انتخاب سایز با شماره ۰۹۰۵۲۴۲۰۰۲۲ تماس بگیرید.",
+      note: brand.pages.sizeGuide.note,
       url: origin + "/size-guide",
     };
   }
 
   if (name === "get_store_info") {
     return {
-      brand: "ارشک‌پوش (ArshakPoosh)",
-      description:
-        "فروشگاه تخصصی پوشاک راحتی نخی مردانه در سایزهای بزرگ (XL تا 5XL) شامل بیژامه نخی، شلوار راحتی و شلوارک مردانه با فروش تکی و عمده.",
-      location: "قوچان، خراسان رضوی، ایران",
+      brand: `${brand.name} (${brand.englishName})`,
+      description: brand.summary,
+      location: `${brand.contact.city}، ${brand.contact.region}، ایران`,
       categories: categories.filter((c) => c.id !== "undershirt"),
       ordering: {
-        retail: "سفارش مستقیم بدون ثبت‌نام از طریق تماس/پیامک یا غرفه رسمی باسلام",
-        wholesale: "تأمین عمده ویژه همکاران و فروشگاه‌داران با ارسال به سراسر ایران",
+        retail: brand.ordering.retailSummary,
+        wholesale: brand.ordering.wholesaleSummary,
         phone,
         displayPhone,
         basalam,
@@ -258,7 +258,6 @@ export async function POST(request: NextRequest) {
     return jsonRpcError(msg.id, -32600, "Invalid JSON-RPC 2.0 request", 400);
   }
 
-  // Notifications have no id and expect 202 Accepted
   if (msg.method.startsWith("notifications/")) {
     return new NextResponse(null, { status: 202, headers: CORS_HEADERS });
   }
@@ -271,8 +270,7 @@ export async function POST(request: NextRequest) {
         protocolVersion: clientVersion,
         capabilities: { tools: {} },
         serverInfo: { name: "arshakpoosh", version: "1.0.0" },
-        instructions:
-          "Public read-only catalog MCP server for ArshakPoosh (ارشک‌پوش) men's plus-size cotton loungewear (XL-5XL).",
+        instructions: `Public read-only catalog MCP server for ${brand.englishName} (${brand.name}) men's plus-size cotton loungewear (XL-5XL).`,
       });
     }
     case "ping":
