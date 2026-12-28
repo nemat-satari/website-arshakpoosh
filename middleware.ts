@@ -28,6 +28,10 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next();
   if (isPublicPage(pathname)) {
     response.headers.set("Content-Signal", "ai-train=yes, search=yes, ai-input=yes");
+    response.headers.set(
+      "Link",
+      '</sitemap.xml>; rel="sitemap", </llms.txt>; rel="describedby"; type="text/plain"'
+    );
     response.headers.append("Vary", "Accept");
   }
   return response;
