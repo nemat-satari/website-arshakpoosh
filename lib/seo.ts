@@ -68,23 +68,21 @@ export function homeSchema() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "ClothingStore",
+        "@type": "OnlineStore",
         "@id": origin + "/#store",
         name: brand.name,
         alternateName: [...brand.alternateNames],
         url: origin,
         logo: origin + brand.logo,
-        image: origin + brand.logo,
+        image: origin + brand.banner,
         description: brand.summary,
+        knowsAbout: [...brand.specialties],
         telephone: brand.contact.phone,
         priceRange: brand.contact.priceRange,
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: brand.contact.city,
-          addressRegion: brand.contact.region,
-          addressCountry: brand.contact.country,
+        areaServed: {
+          "@type": "Country",
+          name: "Iran",
         },
-        areaServed: brand.contact.country,
         sameAs: [brand.contact.basalamUrl],
       },
       {
